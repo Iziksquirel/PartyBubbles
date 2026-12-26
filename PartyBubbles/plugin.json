@@ -3,7 +3,7 @@
   "Name": "Party Chat Bubbles",
   "Author": "Izik",
   "Version": "1.0.0",
-  "Description": "Party chat (/p) pops up in a speech bubble over the speaker's head, the same way area chat (/a) does. Only on your own screen; nothing is sent.",
+  "Description": "Party chat (/p) pops up in a speech bubble over the speaker's head, the same way area chat (/a) does. Only on your own screen.",
   "Assembly": "PartyBubbles.dll",
   "Tags": ["chat", "party"],
   "ApiLevel": 16,
