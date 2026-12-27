@@ -1,6 +1,12 @@
+using AddOnsMenuEntry;
 using ChaosGate;
 
 namespace PartyBubbles;
+
+public sealed class Config
+{
+    public bool On { get; set; } = true;
+}
 
 // The game puts every new chat message in the log, then makes a speech bubble only for channel 0 (Area):
 //   80 BF A0 00 00 00 00   cmp byte ptr [rdi+0A0h], 0     (channel: 0 Area, 1 Party, 2 World, 3 Tell)
@@ -17,18 +23,23 @@ public sealed class Plugin : IChaosPlugin
     private CodePatch? _jump, _channel;
     private double _next;
     private int _tries;
+    private AddOnsEntry? _entry;
     private string _status = "Starting...";
+    private Config _config = new();
 
     public bool HasSettings => true;
 
     public void Initialize(PluginContext context)
     {
         _ctx = context;
+        _config = _ctx.LoadConfig<Config>() ?? new Config();
+        _entry = new AddOnsEntry("PartyBubbles", "Party Chat Bubbles", () => [$"Party chat in bubbles\t{AddOnsEntry.OnOff(_config.On)}"], (_, _) => Switch());
         _ctx.Update += OnUpdate;
     }
 
     public void Dispose()
     {
+        _entry?.Dispose();
         _ctx.Update -= OnUpdate;
         Release();
     }
@@ -40,9 +51,20 @@ public sealed class Plugin : IChaosPlugin
         _channel = _jump = null;
     }
 
+    private void Switch()
+    {
+        _config.On = !_config.On;
+        _ctx.SaveConfig(_config);
+        _tries = 0;
+        _next = 0;
+        if (_config.On) return;
+        Release();
+        _status = "Off.";
+    }
+
     private void OnUpdate()
     {
-        if (_channel != null || _tries >= 6 || _ctx.Game.Time < _next) return;
+        if (!_config.On || _channel != null || _tries >= 6 || _ctx.Game.Time < _next) return;
         _next = _ctx.Game.Time + 5;
         if (!_ctx.Memory.Available) { _status = "Waiting for the game..."; return; }
         _tries++;
@@ -67,6 +89,8 @@ public sealed class Plugin : IChaosPlugin
     public void DrawSettings()
     {
         Ui.TextWrapped(_status);
+        var on = _config.On;
+        if (Ui.Checkbox("Party chat in bubbles", ref on)) Switch();
         Ui.TextWrapped("Uses the game's own bubbles, so they need chat to be on, and the speaker has to be on your screen. Turn the plugin off to go back to area chat only.");
     }
 }

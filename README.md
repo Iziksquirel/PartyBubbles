@@ -4,6 +4,8 @@ A [ChaosGate](https://github.com/dotChaosGate/ChaosGate) plugin for .hack//Epita
 
 It only changes what you see. The speaker has to be on your screen, and chat has to be on.
 
+It can be turned on or off in the plugin's settings, or in the game under **AddOns** with [AddOns Menu](https://github.com/Iziksquirel/AddOnsMenu).
+
 ## How it works
 
 The game makes a speech bubble only for messages on channel 0 (Area). The plugin finds that check by signature and changes two bytes of it in memory with `GameMemory.PatchCode`, so channel 1 (Party) passes too:
