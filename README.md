@@ -19,7 +19,7 @@ The branch is changed first and the number second, one byte at a time, so the ch
 
 - Turning the plugin off restores both bytes. No game files are changed.
 - It reads no chat text, sends nothing, and automates nothing. It only shows messages the game already puts in your chat log.
-- Made for client 0.1.825a. If a game update moves or changes the check, the signature does not match, the plugin does nothing and says so in its settings.
+- Made for client 0.1.825a as updated on December 31, 2026. If a game update moves or changes the check, the signature does not match, the plugin does nothing and says so in its settings.
 
 ## Build
 

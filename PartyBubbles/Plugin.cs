@@ -9,15 +9,15 @@ public sealed class Config
 }
 
 // The game puts every new chat message in the log, then makes a speech bubble only for channel 0 (Area):
-//   80 BF A0 00 00 00 00   cmp byte ptr [rdi+0A0h], 0     (channel: 0 Area, 1 Party, 2 World, 3 Tell)
+//   41 80 BE A0 00 00 00 00   cmp byte ptr [r14+0A0h], 0     (channel: 0 Area, 1 Party, 2 World, 3 Tell)
 //   0F 84 rel32            je  <make the bubble>
-// Found in client 0.1.825a at 0x1406C4110. This makes it "channel <= 1": je -> jbe, then 0 -> 1. The game itself then
+// Found in client 0.1.825a at 0x1406D8360. This makes it "channel <= 1": je -> jbe, then 0 -> 1. The game itself then
 // draws the bubble, so its look, place and time on screen are the Area ones. World and Tell stay log only.
 // One byte per step, and every state in between behaves like the original. Both are undone when the plugin is turned off.
 public sealed class Plugin : IChaosPlugin
 {
-    private const string Signature = "80 BF A0 00 00 00 00 0F 84 ?? ?? ?? ?? 49 39 DC 0F 84 ?? ?? ?? ?? 4C 89 E7 48 8B 95";
-    private const int ChannelOffset = 6, JumpOffset = 8;
+    private const string Signature = "41 80 BE A0 00 00 00 00 0F 84 ?? ?? ?? ?? 49 39 DC 0F 84 ?? ?? ?? ?? 4D 89 E6 48 8B 95";
+    private const int ChannelOffset = 7, JumpOffset = 9;
 
     private PluginContext _ctx = null!;
     private CodePatch? _jump, _channel;
